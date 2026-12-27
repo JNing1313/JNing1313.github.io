@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>状态通道测试（GitHub 版）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#12291c; color:#e8f0e9; padding:24px 16px; }
+  .wrap { max-width:520px; margin:0 auto; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  .sub { color:#a9bbae; font-size:13px; margin-bottom:18px; line-height:1.6; }
+  .card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .who { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:600; }
+  .dot { width:13px; height:13px; border-radius:50%; background:#a9bbae; flex:none; }
+  .dot.busy { background:#57a5f5; } .dot.waiting { background:#f59d2e; } .dot.scheduled { background:#2fcbe4; } .dot.paused { background:#8b948c; }
+  .big { font-size:26px; font-weight:700; margin:10px 0 2px; }
+  .meta { color:#a9bbae; font-size:13px; line-height:1.9; word-break:break-all; }
+  .meta b { color:#e8f0e9; font-weight:600; }
+  .err { color:#ff9c9c; }
+  .ok { color:#8fd694; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>状态通道测试 · GitHub 版</h1>
+  <div class="sub">本页是普通网站，每 2 秒从数据文件读一次总助理状态、就地更新。若页面被整页重载，下面的「页面加载时间」会变、「已轮询次数」会归零。</div>
+
+  <div class="card">
+    <div class="who"><span class="dot" id="dot"></span>总助理（zongkong）</div>
+    <div class="big" id="statusText">读取中…</div>
+    <div class="meta">
+      数据备注：<b id="note">—</b><br>
+      数据更新时间 updatedAt：<b id="updatedAt">—</b><br>
+      读取状态：<b id="readState">—</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="meta">
+      页面加载时间（固定不变）：<b id="loadTime">—</b><br>
+      已轮询次数（只增不减）：<b id="pollCount">0</b><br>
+      最近一次成功读取：<b id="lastOk">—</b>
+    </div>
+  </div>
+</div>
+<script>
+  var DATA_URL = "https://raw.githubusercontent.com/JNing1313/JNing1313.github.io/main/status.json";
+  var LABELS = { standby:"待命", busy:"忙碌", waiting:"等你确认", paused:"暂停", scheduled:"按排班" };
+  var polls = 0;
+  document.getElementById('loadTime').textContent = new Date().toLocaleString('zh-CN');
+  function tick(){
+    polls++;
+    document.getElementById('pollCount').textContent = polls;
+    var url = DATA_URL + "?t=" + Date.now();
+    fetch(url, { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(d){
+      var z = d.assistants.zongkong;
+      document.getElementById('statusText').textContent = (LABELS[z.status] || z.status) + "（" + z.status + "）";
+      var dot = document.getElementById('dot');
+      dot.className = "dot " + z.status;
+      document.getElementById('note').textContent = z.note || "—";
+      document.getElementById('updatedAt').textContent = z.updatedAt || "—";
+      var rs = document.getElementById('readState');
+      rs.textContent = "成功"; rs.className = "ok";
+      document.getElementById('lastOk').textContent = new Date().toLocaleTimeString('zh-CN');
+    }).catch(function(e){
+      var rs = document.getElementById('readState');
+      rs.textContent = "失败：" + e.message; rs.className = "err";
+    });
+  }
+  tick();
+  setInterval(function(){ if(!document.hidden) tick(); }, 2000);
+</script>
+</body>
+</html>
