@@ -71,7 +71,7 @@
   .avatar .sprite { display:none; }
   .name { margin-top:10px; font-size:16px; font-weight:600; font-family:"Noto Serif SC","Songti SC","SimSun",serif; letter-spacing:1px; }
   .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; }
-  .pdot { position:absolute; right:4px; bottom:4px; width:20px; height:20px; border-radius:50%; background:#4cc38a; border:3px solid #1d3524; z-index:3; }
+  .sdot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:1px; background:#4cc38a; }
   .tag { display:inline-block; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); padding:0 8px; border-radius:999px; margin:0 5px 5px 0; font-size:12px; line-height:1.7; letter-spacing:.3px; }
   .skill-toggle { cursor:pointer; color:#c8d6c9; }
   .skill-toggle:hover { color:#eef5ee; }
@@ -104,7 +104,6 @@
     @keyframes spriteplay { from{transform:translateX(0)} to{transform:translateX(-3648px)} }
     .name { font-size:13px; margin-top:6px; }
     .status { font-size:11.5px; }
-    .pdot { width:13px; height:13px; right:2px; bottom:2px; border-width:2px; }
     .clock { font-size:11.5px; }
     .right { font-size:11.5px; width:100%; }
     .topbar { padding:8px 10px; gap:8px; }
@@ -155,9 +154,9 @@
     }).join("");
     card.innerHTML =
       '<div class="left"><div class="avatar" id="av-' + r.slug + '">' + vids +
-      '<div class="sprite">' + sprs + '</div><span class="pdot" id="pd-' + r.slug + '"></span></div>' +
+      '<div class="sprite">' + sprs + '</div></div>' +
       '<div class="name">' + (r.display_name || r.slug) + '</div>' +
-      '<div class="status" id="st-' + r.slug + '"></div></div>' +
+      '<div class="status"><span class="sdot" id="sd-' + r.slug + '"></span><span id="st-' + r.slug + '"></span></div></div>' +
       '<div class="right">' +
       '<div class="row"><span class="k">职责</span><span class="v">' + (r.role || "—") + '</span></div>' +
       '<div class="row"><span class="k">Skill（技能）</span><span class="v">' + skillBlock(r.skills) + '</span></div>' +
@@ -178,7 +177,7 @@
     }
     var st = document.getElementById("st-" + r.slug);
     if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#4cc38a"; }
-    var pd = document.getElementById("pd-" + r.slug);
+    var pd = document.getElementById("sd-" + r.slug);
     if (pd){ pd.style.background = COLOR[r.status] || "#4cc38a"; }
     var card = document.getElementById("card-" + r.slug);
     if (card){
