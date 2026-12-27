@@ -65,11 +65,11 @@
   }
   .avatar video {
     position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-    opacity:0; transition:opacity .25s;
   }
-  .avatar video.on { opacity:1; }
-  .avatar.paused video.on { filter:grayscale(.7) brightness(.82); }
-  .avatar .sprite { display:none; }
+  .avatar img.poster {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  .avatar.paused video { filter:grayscale(.7) brightness(.82); }
   .name { margin-top:10px; font-size:16px; font-weight:600; font-family:"Noto Serif SC","Songti SC","SimSun",serif; letter-spacing:1px; transition:font-size .5s cubic-bezier(.22,.9,.26,1); }
   .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; }
   .sdot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:1px; background:#3fa97c; }
@@ -106,17 +106,6 @@
     .card { flex-direction:column; gap:8px; padding:10px; align-items:center; text-align:left; }
     .left { width:76px; }
     .avatar { width:76px; height:76px; }
-    .avatar video { display:none; }
-    .avatar .sprite {
-      display:block; width:76px; height:76px; border-radius:50%; overflow:hidden; position:relative;
-    }
-    .avatar .sprite img {
-      height:76px; width:3648px; max-width:none; display:none;
-      animation:spriteplay 4s steps(48) infinite;
-    }
-    .avatar .sprite img.on { display:block; }
-    .avatar.paused .sprite img.on { filter:grayscale(.7) brightness(.82); }
-    @keyframes spriteplay { from{transform:translateX(0)} to{transform:translateX(-3648px)} }
     .name { font-size:13px; margin-top:6px; }
     .status { font-size:11.5px; }
     .clock { font-size:11.5px; }
@@ -124,9 +113,6 @@
     #grid-busy.bigmode { grid-template-columns:1fr; max-width:none; }
     .card.big .left { width:96px; }
     .card.big .avatar { width:96px; height:96px; }
-    .card.big .avatar .sprite { width:96px; height:96px; }
-    .card.big .avatar .sprite img { height:96px; width:4608px; animation-name:spriteplayBig; }
-    @keyframes spriteplayBig { from{transform:translateX(0)} to{transform:translateX(-4608px)} }
     .card.big .name { font-size:14px; }
     .card.big .right { font-size:12px; }
     #sec-busy { padding:10px; }
@@ -156,6 +142,7 @@
 
 <script>
   var SUPA = "https://llbtvdqqxdscenripxur.supabase.co/rest/v1/assistant_status?select=slug,status,note,updated_at,display_name,role,skills,schedule_text";
+  var SUPA_LITE = "https://llbtvdqqxdscenripxur.supabase.co/rest/v1/assistant_status?select=slug,status,updated_at";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsYnR2ZHFxeGRzY2VucmlweHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzc5ODksImV4cCI6MjExMzkxMzk4OX0.Rc6UveFkPsnDKYo5FeF6iJtV7OpTMTkL2rNWFVQ1OkM";
   var ORDER = ["zongkong","shemei","toufang","neirong","kefu","gongju","diaoyan","youxiang","danzheng","ali"];
   var LABEL = { busy:"忙碌", waiting:"等你确认", standby:"待命", paused:"暂停" };
@@ -165,7 +152,17 @@
   var built = false;
 
   function clipUrl(slug, clip){ return "media/" + slug + "-" + clip + ".mp4"; }
-  function spriteUrl(slug, clip){ return "media/" + slug + "-" + clip + "-sprite.jpg"; }
+
+  function warmCache(){
+    var jobs = [];
+    ORDER.forEach(function(s){ ["idle","working","waking"].forEach(function(c){ jobs.push(clipUrl(s, c)); }); });
+    var i = 0;
+    (function next(){
+      if (i >= jobs.length) return;
+      var u = jobs[i++];
+      fetch(u, { cache:"force-cache" }).catch(function(){}).then(function(){ setTimeout(next, 250); });
+    })();
+  }
 
   function skillBlock(s){
     if (!s || s === "—") return "—";
@@ -177,16 +174,10 @@
   function buildCard(r){
     var card = document.createElement("div");
     card.className = "card"; card.id = "card-" + r.slug;
-    var clips = ["idle","working","waking"];
-    var vids = clips.map(function(c){
-      return '<video muted loop autoplay playsinline preload="auto" poster="media/' + r.slug + '-poster.jpg" data-clip="' + c + '" src="' + clipUrl(r.slug, c) + '"></video>';
-    }).join("");
-    var sprs = clips.map(function(c){
-      return '<img data-clip="' + c + '" src="' + spriteUrl(r.slug, c) + '" alt="">';
-    }).join("");
     card.innerHTML =
-      '<div class="left"><div class="avatar" id="av-' + r.slug + '">' + vids +
-      '<div class="sprite">' + sprs + '</div></div>' +
+      '<div class="left"><div class="avatar" id="av-' + r.slug + '">' +
+      '<img class="poster" src="media/' + r.slug + '-poster.jpg" alt="">' +
+      '<video id="vid-' + r.slug + '" muted loop autoplay playsinline preload="auto" data-clip="idle" src="' + clipUrl(r.slug, "idle") + '"></video></div>' +
       '<div class="name">' + (r.display_name || r.slug) + '</div>' +
       '<div class="status"><span class="sdot" id="sd-' + r.slug + '"></span><span id="st-' + r.slug + '"></span></div></div>' +
       '<div class="right">' +
@@ -202,15 +193,11 @@
     if (prev && prev.status === r.status && prev.updated_at === r.updated_at) return;
     var clip = CLIP[r.status] || "idle";
     var av = document.getElementById("av-" + r.slug);
-    if (av){
-      av.querySelectorAll("video").forEach(function(v){
-        var on = v.dataset.clip === clip;
-        v.classList.toggle("on", on);
-        if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-        else { v.pause(); }
-      });
-      av.querySelectorAll(".sprite img").forEach(function(im){ im.classList.toggle("on", im.dataset.clip === clip); });
-      av.classList.toggle("paused", r.status === "paused");
+    if (av){ av.classList.toggle("paused", r.status === "paused"); }
+    var vid = document.getElementById("vid-" + r.slug);
+    if (vid){
+      if (vid.dataset.clip !== clip){ vid.dataset.clip = clip; vid.src = clipUrl(r.slug, clip); }
+      var p = vid.play(); if (p && p.catch) p.catch(function(){});
     }
     var st = document.getElementById("st-" + r.slug);
     if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#3fa97c"; }
@@ -300,7 +287,7 @@
   }
 
   function tick(){
-    fetch(SUPA, { cache:"no-store", headers:{ "apikey":ANON, "Authorization":"Bearer " + ANON } })
+    fetch(built ? SUPA_LITE : SUPA, { cache:"no-store", headers:{ "apikey":ANON, "Authorization":"Bearer " + ANON } })
     .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function(rows){
       document.getElementById("err").style.display = "none";
@@ -310,6 +297,7 @@
       if (!built){
         ORDER.forEach(function(slug){ if (bySlug[slug]) grid.appendChild(buildCard(bySlug[slug])); });
         built = true;
+        warmCache();
       }
       ORDER.forEach(function(slug){ if (bySlug[slug]) applyStatus(bySlug[slug]); });
       renderCounts();
