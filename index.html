@@ -30,14 +30,15 @@
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:10px 16px;
   }
   .topbar h1 { font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:19px; margin:0; font-weight:600; letter-spacing:2px; color:#efe9d8; }
-  .counts { display:flex; gap:8px; flex-wrap:wrap; font-size:13px; color:#c8d6c9; }
-  .counts .chip { cursor:pointer; padding:2px 9px; border-radius:999px; border:1px solid transparent; }
-  .counts .chip:hover { background:rgba(255,255,255,.06); }
-  .counts .chip.active { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.28); }
+  .counts { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:#c8d6c9; }
   .counts b { font-weight:700; }
-  .c-busy{color:#57a5f5}.c-waiting{color:#f59d2e}.c-standby{color:#a9bbae}.c-paused{color:#8b948c}
+  .c-busy{color:#57a5f5}.c-waiting{color:#f59d2e}.c-standby{color:#4cc38a}.c-paused{color:#8b948c}
+  .counts .chip { cursor:pointer; padding:2px 4px; }
+  .counts .chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:1px; }
+  .counts .chip.active { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+  .clock { margin-left:auto; font-size:13px; color:#9db4a1; font-variant-numeric:tabular-nums; letter-spacing:.5px; white-space:nowrap; }
   .refresh {
-    margin-left:auto; width:68px; flex:none; text-align:center;
+    width:68px; flex:none; text-align:center;
     background:rgba(255,255,255,.08); color:#e9f2ea; border:1px solid rgba(255,255,255,.18);
     border-radius:9px; padding:6px 0; font-size:13px; cursor:pointer;
   }
@@ -48,7 +49,7 @@
   }
   .card {
     display:flex; gap:16px; padding:16px;
-    background:rgba(255,255,255,.045); border:1px solid #a9bbae; border-radius:16px;
+    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.14); border-radius:16px;
     box-shadow:0 6px 22px rgba(0,0,0,.28);
   }
   @keyframes flashRing {
@@ -69,7 +70,8 @@
   .avatar.paused video.on { filter:grayscale(.7) brightness(.82); }
   .avatar .sprite { display:none; }
   .name { margin-top:10px; font-size:16px; font-weight:600; font-family:"Noto Serif SC","Songti SC","SimSun",serif; letter-spacing:1px; }
-  .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; padding:2px 12px; border-radius:999px; }
+  .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; }
+  .pdot { position:absolute; right:4px; bottom:4px; width:20px; height:20px; border-radius:50%; background:#4cc38a; border:3px solid #1d3524; z-index:3; }
   .tag { display:inline-block; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); padding:0 8px; border-radius:999px; margin:0 5px 5px 0; font-size:12px; line-height:1.7; letter-spacing:.3px; }
   .skill-toggle { cursor:pointer; color:#c8d6c9; }
   .skill-toggle:hover { color:#eef5ee; }
@@ -102,6 +104,8 @@
     @keyframes spriteplay { from{transform:translateX(0)} to{transform:translateX(-3648px)} }
     .name { font-size:13px; margin-top:6px; }
     .status { font-size:11.5px; }
+    .pdot { width:13px; height:13px; right:2px; bottom:2px; border-width:2px; }
+    .clock { font-size:11.5px; }
     .right { font-size:11.5px; width:100%; }
     .topbar { padding:8px 10px; gap:8px; }
     .topbar h1 { font-size:16px; }
@@ -113,6 +117,7 @@
   <div class="topbar">
     <h1>助理团队</h1>
     <div class="counts" id="counts"></div>
+    <span class="clock" id="clock"></span>
     <button class="refresh" id="refreshBtn">刷新</button>
   </div>
   <div class="err" id="err"></div>
@@ -123,7 +128,7 @@
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsYnR2ZHFxeGRzY2VucmlweHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzc5ODksImV4cCI6MjExMzkxMzk4OX0.Rc6UveFkPsnDKYo5FeF6iJtV7OpTMTkL2rNWFVQ1OkM";
   var ORDER = ["zongkong","shemei","toufang","neirong","kefu","gongju","diaoyan","youxiang","danzheng","ali"];
   var LABEL = { busy:"忙碌", waiting:"等你确认", standby:"待命", paused:"暂停" };
-  var COLOR = { busy:"#57a5f5", waiting:"#f59d2e", standby:"#a9bbae", paused:"#8b948c" };
+  var COLOR = { busy:"#57a5f5", waiting:"#f59d2e", standby:"#4cc38a", paused:"#8b948c" };
   var CLIP = { standby:"idle", busy:"working", waiting:"waking", paused:"idle" };
   var state = {};   // slug -> {status, updated_at, els...}
   var built = false;
@@ -150,7 +155,7 @@
     }).join("");
     card.innerHTML =
       '<div class="left"><div class="avatar" id="av-' + r.slug + '">' + vids +
-      '<div class="sprite">' + sprs + '</div></div>' +
+      '<div class="sprite">' + sprs + '</div><span class="pdot" id="pd-' + r.slug + '"></span></div>' +
       '<div class="name">' + (r.display_name || r.slug) + '</div>' +
       '<div class="status" id="st-' + r.slug + '"></div></div>' +
       '<div class="right">' +
@@ -172,10 +177,11 @@
       av.classList.toggle("paused", r.status === "paused");
     }
     var st = document.getElementById("st-" + r.slug);
-    if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#a9bbae"; st.style.background = (COLOR[r.status] || "#a9bbae") + "2b"; }
+    if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#4cc38a"; }
+    var pd = document.getElementById("pd-" + r.slug);
+    if (pd){ pd.style.background = COLOR[r.status] || "#4cc38a"; }
     var card = document.getElementById("card-" + r.slug);
     if (card){
-      card.style.borderColor = COLOR[r.status] || "#a9bbae";
       if (prev && prev.status !== r.status){
         card.style.setProperty("--flash", COLOR[r.status] || "#a9bbae");
         card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
@@ -202,10 +208,10 @@
     var c = { busy:0, waiting:0, standby:0, paused:0 };
     Object.keys(state).forEach(function(k){ if (c[state[k].status] !== undefined) c[state[k].status]++; });
     document.getElementById("counts").innerHTML =
-      '<span class="chip" data-filter="busy">忙碌 <b class="c-busy">' + c.busy + '</b></span>' +
-      '<span class="chip" data-filter="waiting">等你确认 <b class="c-waiting">' + c.waiting + '</b></span>' +
-      '<span class="chip" data-filter="standby">待命 <b class="c-standby">' + c.standby + '</b></span>' +
-      '<span class="chip" data-filter="paused">暂停 <b class="c-paused">' + c.paused + '</b></span>';
+      '<span class="chip" data-filter="busy"><span class="dot" style="background:' + COLOR.busy + '"></span>忙碌 <b class="c-busy">' + c.busy + '</b></span>' +
+      '<span class="chip" data-filter="waiting"><span class="dot" style="background:' + COLOR.waiting + '"></span>等你确认 <b class="c-waiting">' + c.waiting + '</b></span>' +
+      '<span class="chip" data-filter="standby"><span class="dot" style="background:' + COLOR.standby + '"></span>待命 <b class="c-standby">' + c.standby + '</b></span>' +
+      '<span class="chip" data-filter="paused"><span class="dot" style="background:' + COLOR.paused + '"></span>暂停 <b class="c-paused">' + c.paused + '</b></span>';
     applyFilter();
   }
 
@@ -232,6 +238,12 @@
   }
 
   document.getElementById("refreshBtn").addEventListener("click", tick);
+  function clockTick(){
+    try {
+      document.getElementById("clock").textContent = "北京时间 " + new Date().toLocaleTimeString("zh-CN", { timeZone:"Asia/Shanghai", hour12:false });
+    } catch(e) {}
+  }
+  clockTick(); setInterval(clockTick, 1000);
   document.getElementById("counts").addEventListener("click", function(e){
     var chip = e.target.closest(".chip");
     if (!chip) return;
