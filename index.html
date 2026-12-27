@@ -167,7 +167,7 @@
     card.className = "card"; card.id = "card-" + r.slug;
     var clips = ["idle","working","waking"];
     var vids = clips.map(function(c){
-      return '<video muted loop playsinline preload="auto" data-clip="' + c + '" src="' + clipUrl(r.slug, c) + '"></video>';
+      return '<video muted loop autoplay playsinline preload="auto" data-clip="' + c + '" src="' + clipUrl(r.slug, c) + '"></video>';
     }).join("");
     card.innerHTML =
       '<div class="left"><div class="avatar" id="av-' + r.slug + '">' +
@@ -188,12 +188,7 @@
     var clip = CLIP[r.status] || "idle";
     var av = document.getElementById("av-" + r.slug);
     if (av){
-      av.querySelectorAll("video").forEach(function(v){
-        var on = v.dataset.clip === clip;
-        v.classList.toggle("on", on);
-        if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-        else { v.pause(); }
-      });
+      av.querySelectorAll("video").forEach(function(v){ v.classList.toggle("on", v.dataset.clip === clip); });
       av.classList.toggle("paused", r.status === "paused");
     }
     var st = document.getElementById("st-" + r.slug);
