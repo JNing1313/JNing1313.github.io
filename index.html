@@ -3,75 +3,185 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>状态通道测试（GitHub 版）</title>
+<title>助理团队</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#12291c; color:#e8f0e9; padding:24px 16px; }
-  .wrap { max-width:520px; margin:0 auto; }
-  h1 { font-size:19px; margin:0 0 4px; }
-  .sub { color:#a9bbae; font-size:13px; margin-bottom:18px; line-height:1.6; }
-  .card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:18px; margin-bottom:14px; }
-  .who { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:600; }
-  .dot { width:13px; height:13px; border-radius:50%; background:#a9bbae; flex:none; }
-  .dot.busy { background:#57a5f5; } .dot.waiting { background:#f59d2e; } .dot.scheduled { background:#2fcbe4; } .dot.paused { background:#8b948c; }
-  .big { font-size:26px; font-weight:700; margin:10px 0 2px; }
-  .meta { color:#a9bbae; font-size:13px; line-height:1.9; word-break:break-all; }
-  .meta b { color:#e8f0e9; font-weight:600; }
-  .err { color:#ff9c9c; }
-  .ok { color:#8fd694; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:#e9f2ea; min-height:100vh; padding:18px 18px 30px;
+    background:
+      radial-gradient(1200px 600px at 15% -5%, rgba(88,140,100,.35), rgba(0,0,0,0) 60%),
+      radial-gradient(1000px 700px at 90% 10%, rgba(52,96,66,.30), rgba(0,0,0,0) 55%),
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%),
+      linear-gradient(160deg, #16301f 0%, #102619 55%, #0c1f13 100%);
+    background-color:#0e2416;
+  }
+  .topbar {
+    max-width:1920px; margin:0 auto 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:10px 16px;
+  }
+  .topbar h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:.5px; }
+  .counts { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:#c8d6c9; }
+  .counts b { font-weight:700; }
+  .c-busy{color:#57a5f5}.c-waiting{color:#f59d2e}.c-scheduled{color:#2fcbe4}.c-standby{color:#a9bbae}.c-paused{color:#8b948c}
+  .refresh {
+    margin-left:auto; width:68px; flex:none; text-align:center;
+    background:rgba(255,255,255,.08); color:#e9f2ea; border:1px solid rgba(255,255,255,.18);
+    border-radius:9px; padding:6px 0; font-size:13px; cursor:pointer;
+  }
+  .refresh:active { background:rgba(255,255,255,.16); }
+  .grid {
+    max-width:1920px; margin:0 auto;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px;
+  }
+  .card {
+    display:flex; gap:16px; padding:16px;
+    background:rgba(255,255,255,.045); border:1px solid #a9bbae; border-radius:16px;
+    box-shadow:0 6px 22px rgba(0,0,0,.28);
+  }
+  .left { width:128px; flex:none; text-align:center; }
+  .avatar {
+    width:128px; height:128px; border-radius:50%; overflow:hidden; position:relative;
+    background:#fff; margin:0 auto;
+  }
+  .avatar video {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity .25s;
+  }
+  .avatar video.on { opacity:1; }
+  .avatar.paused video.on { filter:grayscale(.7) brightness(.82); }
+  .avatar .sprite { display:none; }
+  .name { margin-top:10px; font-size:16px; font-weight:700; }
+  .status { margin-top:3px; font-size:13px; font-weight:600; }
+  .right { flex:1; min-width:0; font-size:13.5px; line-height:1.55; }
+  .row { margin-bottom:9px; }
+  .row:last-child { margin-bottom:0; }
+  .k { color:#9db4a1; font-size:12px; letter-spacing:.5px; display:block; margin-bottom:1px; }
+  .v { color:#eef5ee; white-space:pre-wrap; word-break:break-word; }
+  .err { max-width:1920px; margin:0 auto 12px; color:#ff9c9c; font-size:13px; display:none; }
+  @media (max-width:767px) {
+    body { padding:10px 8px 20px; background:linear-gradient(160deg,#16301f,#0c1f13); }
+    .grid { grid-template-columns:1fr 1fr; gap:8px; }
+    .card { flex-direction:column; gap:8px; padding:10px; align-items:center; text-align:left; }
+    .left { width:76px; }
+    .avatar { width:76px; height:76px; }
+    .avatar video { display:none; }
+    .avatar .sprite {
+      display:block; width:76px; height:76px; border-radius:50%; overflow:hidden; position:relative;
+    }
+    .avatar .sprite img {
+      height:76px; width:3648px; max-width:none; display:none;
+      animation:spriteplay 4s steps(48) infinite;
+    }
+    .avatar .sprite img.on { display:block; }
+    .avatar.paused .sprite img.on { filter:grayscale(.7) brightness(.82); }
+    @keyframes spriteplay { from{transform:translateX(0)} to{transform:translateX(-3648px)} }
+    .name { font-size:13px; margin-top:6px; }
+    .status { font-size:11.5px; }
+    .right { font-size:11.5px; width:100%; }
+    .topbar { padding:8px 10px; gap:8px; }
+    .topbar h1 { font-size:16px; }
+    .counts { font-size:11.5px; gap:8px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>状态通道测试 · GitHub 版</h1>
-  <div class="sub">本页是普通网站，每 2 秒从数据文件读一次总助理状态、就地更新。若页面被整页重载，下面的「页面加载时间」会变、「已轮询次数」会归零。</div>
-
-  <div class="card">
-    <div class="who"><span class="dot" id="dot"></span>总助理（zongkong）</div>
-    <div class="big" id="statusText">读取中…</div>
-    <div class="meta">
-      数据备注：<b id="note">—</b><br>
-      数据更新时间 updatedAt：<b id="updatedAt">—</b><br>
-      读取状态：<b id="readState">—</b>
-    </div>
+  <div class="topbar">
+    <h1>助理团队</h1>
+    <div class="counts" id="counts"></div>
+    <button class="refresh" id="refreshBtn">刷新</button>
   </div>
+  <div class="err" id="err"></div>
+  <div class="grid" id="grid"></div>
 
-  <div class="card">
-    <div class="meta">
-      页面加载时间（固定不变）：<b id="loadTime">—</b><br>
-      已轮询次数（只增不减）：<b id="pollCount">0</b><br>
-      最近一次成功读取：<b id="lastOk">—</b>
-    </div>
-  </div>
-</div>
 <script>
-  var DATA_URL = "https://llbtvdqqxdscenripxur.supabase.co/rest/v1/assistant_status?select=slug,status,note,updated_at&slug=eq.zongkong";
-  var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsYnR2ZHFxeGRzY2VucmlweHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzc5ODksImV4cCI6MjExMzkxMzk4OX0.Rc6UveFkPsnDKYo5FeF6iJtV7OpTMTkL2rNWFVQ1OkM";
-  var LABELS = { standby:"待命", busy:"忙碌", waiting:"等你确认", paused:"暂停", scheduled:"按排班" };
-  var polls = 0;
-  document.getElementById('loadTime').textContent = new Date().toLocaleString('zh-CN');
+  var SUPA = "https://llbtvdqqxdscenripxur.supabase.co/rest/v1/assistant_status?select=slug,status,note,updated_at,display_name,role,skills,schedule_text";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsYnR2ZHFxeGRzY2VucmlweHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzc5ODksImV4cCI6MjExMzkxMzk4OX0.Rc6UveFkPsnDKYo5FeF6iJtV7OpTMTkL2rNWFVQ1OkM";
+  var ORDER = ["zongkong","shemei","toufang","neirong","kefu","gongju","diaoyan","youxiang","danzheng","ali"];
+  var LABEL = { busy:"忙碌", waiting:"等你确认", scheduled:"按排班", standby:"待命", paused:"暂停" };
+  var COLOR = { busy:"#57a5f5", waiting:"#f59d2e", scheduled:"#2fcbe4", standby:"#a9bbae", paused:"#8b948c" };
+  var CLIP = { standby:"idle", scheduled:"idle", busy:"working", waiting:"waking", paused:"idle" };
+  var state = {};   // slug -> {status, updated_at, els...}
+  var built = false;
+
+  function clipUrl(slug, clip){ return "media/" + slug + "-" + clip + ".mp4"; }
+  function spriteUrl(slug, clip){ return "media/" + slug + "-" + clip + "-sprite.jpg"; }
+
+  function buildCard(r){
+    var card = document.createElement("div");
+    card.className = "card"; card.id = "card-" + r.slug;
+    var clips = ["idle","working","waking"];
+    var vids = clips.map(function(c){
+      return '<video muted loop autoplay playsinline preload="auto" poster="media/' + r.slug + '-poster.jpg" data-clip="' + c + '" src="' + clipUrl(r.slug, c) + '"></video>';
+    }).join("");
+    var sprs = clips.map(function(c){
+      return '<img data-clip="' + c + '" src="' + spriteUrl(r.slug, c) + '" alt="">';
+    }).join("");
+    card.innerHTML =
+      '<div class="left"><div class="avatar" id="av-' + r.slug + '">' + vids +
+      '<div class="sprite">' + sprs + '</div></div>' +
+      '<div class="name">' + (r.display_name || r.slug) + '</div>' +
+      '<div class="status" id="st-' + r.slug + '"></div></div>' +
+      '<div class="right">' +
+      '<div class="row"><span class="k">职责</span><span class="v">' + (r.role || "—") + '</span></div>' +
+      '<div class="row"><span class="k">Skill（技能）</span><span class="v">' + (r.skills || "—") + '</span></div>' +
+      '<div class="row"><span class="k">定时任务</span><span class="v">' + (r.schedule_text || "—") + '</span></div>' +
+      '</div>';
+    return card;
+  }
+
+  function applyStatus(r){
+    var prev = state[r.slug];
+    if (prev && prev.status === r.status && prev.updated_at === r.updated_at) return;
+    var clip = CLIP[r.status] || "idle";
+    var av = document.getElementById("av-" + r.slug);
+    if (av){
+      av.querySelectorAll("video").forEach(function(v){ v.classList.toggle("on", v.dataset.clip === clip); });
+      av.querySelectorAll(".sprite img").forEach(function(im){ im.classList.toggle("on", im.dataset.clip === clip); });
+      av.classList.toggle("paused", r.status === "paused");
+    }
+    var st = document.getElementById("st-" + r.slug);
+    if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#a9bbae"; }
+    var card = document.getElementById("card-" + r.slug);
+    if (card){ card.style.borderColor = COLOR[r.status] || "#a9bbae"; }
+    state[r.slug] = { status:r.status, updated_at:r.updated_at };
+  }
+
+  function renderCounts(){
+    var c = { busy:0, waiting:0, scheduled:0, standby:0, paused:0 };
+    Object.keys(state).forEach(function(k){ if (c[state[k].status] !== undefined) c[state[k].status]++; });
+    document.getElementById("counts").innerHTML =
+      '<span>忙碌 <b class="c-busy">' + c.busy + '</b></span>' +
+      '<span>等你确认 <b class="c-waiting">' + c.waiting + '</b></span>' +
+      '<span>按排班 <b class="c-scheduled">' + c.scheduled + '</b></span>' +
+      '<span>待命 <b class="c-standby">' + c.standby + '</b></span>' +
+      '<span>暂停 <b class="c-paused">' + c.paused + '</b></span>';
+  }
+
   function tick(){
-    polls++;
-    document.getElementById('pollCount').textContent = polls;
-    fetch(DATA_URL, { cache: "no-store", headers: { "apikey": ANON_KEY, "Authorization": "Bearer " + ANON_KEY } }).then(function(r){
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function(rows){
-      var z = rows[0];
-      if(!z) throw new Error("无数据");
-      document.getElementById('statusText').textContent = (LABELS[z.status] || z.status) + "（" + z.status + "）";
-      var dot = document.getElementById('dot');
-      dot.className = "dot " + z.status;
-      document.getElementById('note').textContent = z.note || "—";
-      document.getElementById('updatedAt').textContent = z.updated_at || "—";
-      var rs = document.getElementById('readState');
-      rs.textContent = "成功"; rs.className = "ok";
-      document.getElementById('lastOk').textContent = new Date().toLocaleTimeString('zh-CN');
-    }).catch(function(e){
-      var rs = document.getElementById('readState');
-      rs.textContent = "失败：" + e.message; rs.className = "err";
+    fetch(SUPA, { cache:"no-store", headers:{ "apikey":ANON, "Authorization":"Bearer " + ANON } })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(rows){
+      document.getElementById("err").style.display = "none";
+      var bySlug = {};
+      rows.forEach(function(r){ bySlug[r.slug] = r; });
+      var grid = document.getElementById("grid");
+      if (!built){
+        ORDER.forEach(function(slug){ if (bySlug[slug]) grid.appendChild(buildCard(bySlug[slug])); });
+        built = true;
+      }
+      ORDER.forEach(function(slug){ if (bySlug[slug]) applyStatus(bySlug[slug]); });
+      renderCounts();
+    })
+    .catch(function(e){
+      var el = document.getElementById("err");
+      el.textContent = "状态读取失败：" + e.message + "（会自动重试）";
+      el.style.display = "block";
     });
   }
+
+  document.getElementById("refreshBtn").addEventListener("click", tick);
   tick();
   setInterval(function(){ if(!document.hidden) tick(); }, 2000);
 </script>
