@@ -14,12 +14,14 @@
     font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
     color:#e9f2ea; min-height:100vh; padding:18px 18px 30px;
     background-image:
-      linear-gradient(rgba(10,24,15,.86), rgba(9,22,13,.90)),
+      radial-gradient(1200px 600px at 12% 0%, rgba(120,180,130,.28), rgba(0,0,0,0) 60%),
+      radial-gradient(1000px 700px at 95% 100%, rgba(40,110,120,.25), rgba(0,0,0,0) 55%),
+      linear-gradient(rgba(10,24,15,.78), rgba(9,22,13,.85)),
       url("media/bg-texture.jpg"),
       linear-gradient(160deg, #16301f 0%, #102619 55%, #0c1f13 100%);
-    background-size:auto, cover, auto;
-    background-position:0 0, center, 0 0;
-    background-attachment:scroll, fixed, scroll;
+    background-size:auto, auto, auto, cover, auto;
+    background-position:0 0, 0 0, 0 0, center, 0 0;
+    background-attachment:scroll, scroll, scroll, fixed, scroll;
     background-repeat:no-repeat;
     background-color:#0e2416;
   }
@@ -82,7 +84,7 @@
   .v { color:#eef5ee; white-space:pre-wrap; word-break:break-word; }
   .err { max-width:1920px; margin:0 auto 12px; color:#ff9c9c; font-size:13px; display:none; }
   @media (max-width:767px) {
-    body { padding:10px 8px 20px; background-image:linear-gradient(rgba(10,24,15,.88), rgba(9,22,13,.92)), url("media/bg-texture.jpg"), linear-gradient(160deg,#16301f,#0c1f13); background-size:auto, cover, auto; background-attachment:scroll; }
+    body { padding:10px 8px 20px; background-image:radial-gradient(600px 300px at 12% 0%, rgba(120,180,130,.28), rgba(0,0,0,0) 60%), radial-gradient(500px 340px at 95% 100%, rgba(40,110,120,.25), rgba(0,0,0,0) 55%), linear-gradient(rgba(10,24,15,.78), rgba(9,22,13,.85)), url("media/bg-texture.jpg"), linear-gradient(160deg,#16301f,#0c1f13); background-size:auto, auto, auto, cover, auto; background-attachment:scroll; }
     .grid { grid-template-columns:1fr 1fr; gap:8px; }
     .card { flex-direction:column; gap:8px; padding:10px; align-items:center; text-align:left; }
     .left { width:76px; }
