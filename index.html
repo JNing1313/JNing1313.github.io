@@ -65,11 +65,13 @@
   }
   .avatar video {
     position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity .25s;
   }
+  .avatar video.on { opacity:1; }
   .avatar img.poster {
     position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
   }
-  .avatar.paused video { filter:grayscale(.7) brightness(.82); }
+  .avatar.paused video.on { filter:grayscale(.7) brightness(.82); }
   .name { margin-top:10px; font-size:16px; font-weight:600; font-family:"Noto Serif SC","Songti SC","SimSun",serif; letter-spacing:1px; transition:font-size .5s cubic-bezier(.22,.9,.26,1); }
   .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; }
   .sdot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:1px; background:#3fa97c; }
@@ -153,17 +155,6 @@
 
   function clipUrl(slug, clip){ return "media/" + slug + "-" + clip + ".mp4"; }
 
-  function warmCache(){
-    var jobs = [];
-    ORDER.forEach(function(s){ ["idle","working","waking"].forEach(function(c){ jobs.push(clipUrl(s, c)); }); });
-    var i = 0;
-    (function next(){
-      if (i >= jobs.length) return;
-      var u = jobs[i++];
-      fetch(u, { cache:"force-cache" }).catch(function(){}).then(function(){ setTimeout(next, 250); });
-    })();
-  }
-
   function skillBlock(s){
     if (!s || s === "—") return "—";
     var parts = s.split("、");
@@ -174,10 +165,13 @@
   function buildCard(r){
     var card = document.createElement("div");
     card.className = "card"; card.id = "card-" + r.slug;
+    var clips = ["idle","working","waking"];
+    var vids = clips.map(function(c){
+      return '<video muted loop playsinline preload="auto" data-clip="' + c + '" src="' + clipUrl(r.slug, c) + '"></video>';
+    }).join("");
     card.innerHTML =
       '<div class="left"><div class="avatar" id="av-' + r.slug + '">' +
-      '<img class="poster" src="media/' + r.slug + '-poster.jpg" alt="">' +
-      '<video id="vid-' + r.slug + '" muted loop autoplay playsinline preload="auto" data-clip="idle" src="' + clipUrl(r.slug, "idle") + '"></video></div>' +
+      '<img class="poster" src="media/' + r.slug + '-poster.jpg" alt="">' + vids + '</div>' +
       '<div class="name">' + (r.display_name || r.slug) + '</div>' +
       '<div class="status"><span class="sdot" id="sd-' + r.slug + '"></span><span id="st-' + r.slug + '"></span></div></div>' +
       '<div class="right">' +
@@ -193,11 +187,14 @@
     if (prev && prev.status === r.status && prev.updated_at === r.updated_at) return;
     var clip = CLIP[r.status] || "idle";
     var av = document.getElementById("av-" + r.slug);
-    if (av){ av.classList.toggle("paused", r.status === "paused"); }
-    var vid = document.getElementById("vid-" + r.slug);
-    if (vid){
-      if (vid.dataset.clip !== clip){ vid.dataset.clip = clip; vid.src = clipUrl(r.slug, clip); }
-      var p = vid.play(); if (p && p.catch) p.catch(function(){});
+    if (av){
+      av.querySelectorAll("video").forEach(function(v){
+        var on = v.dataset.clip === clip;
+        v.classList.toggle("on", on);
+        if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        else { v.pause(); }
+      });
+      av.classList.toggle("paused", r.status === "paused");
     }
     var st = document.getElementById("st-" + r.slug);
     if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#3fa97c"; }
@@ -297,7 +294,6 @@
       if (!built){
         ORDER.forEach(function(slug){ if (bySlug[slug]) grid.appendChild(buildCard(bySlug[slug])); });
         built = true;
-        warmCache();
       }
       ORDER.forEach(function(slug){ if (bySlug[slug]) applyStatus(bySlug[slug]); });
       renderCounts();
