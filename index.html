@@ -24,7 +24,7 @@
   .topbar h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:.5px; }
   .counts { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:#c8d6c9; }
   .counts b { font-weight:700; }
-  .c-busy{color:#57a5f5}.c-waiting{color:#f59d2e}.c-scheduled{color:#2fcbe4}.c-standby{color:#a9bbae}.c-paused{color:#8b948c}
+  .c-busy{color:#57a5f5}.c-waiting{color:#f59d2e}.c-standby{color:#a9bbae}.c-paused{color:#8b948c}
   .refresh {
     margin-left:auto; width:68px; flex:none; text-align:center;
     background:rgba(255,255,255,.08); color:#e9f2ea; border:1px solid rgba(255,255,255,.18);
@@ -99,9 +99,9 @@
   var SUPA = "https://llbtvdqqxdscenripxur.supabase.co/rest/v1/assistant_status?select=slug,status,note,updated_at,display_name,role,skills,schedule_text";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsYnR2ZHFxeGRzY2VucmlweHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzc5ODksImV4cCI6MjExMzkxMzk4OX0.Rc6UveFkPsnDKYo5FeF6iJtV7OpTMTkL2rNWFVQ1OkM";
   var ORDER = ["zongkong","shemei","toufang","neirong","kefu","gongju","diaoyan","youxiang","danzheng","ali"];
-  var LABEL = { busy:"忙碌", waiting:"等你确认", scheduled:"按排班", standby:"待命", paused:"暂停" };
-  var COLOR = { busy:"#57a5f5", waiting:"#f59d2e", scheduled:"#2fcbe4", standby:"#a9bbae", paused:"#8b948c" };
-  var CLIP = { standby:"idle", scheduled:"idle", busy:"working", waiting:"waking", paused:"idle" };
+  var LABEL = { busy:"忙碌", waiting:"等你确认", standby:"待命", paused:"暂停" };
+  var COLOR = { busy:"#57a5f5", waiting:"#f59d2e", standby:"#a9bbae", paused:"#8b948c" };
+  var CLIP = { standby:"idle", busy:"working", waiting:"waking", paused:"idle" };
   var state = {};   // slug -> {status, updated_at, els...}
   var built = false;
 
@@ -149,12 +149,11 @@
   }
 
   function renderCounts(){
-    var c = { busy:0, waiting:0, scheduled:0, standby:0, paused:0 };
+    var c = { busy:0, waiting:0, standby:0, paused:0 };
     Object.keys(state).forEach(function(k){ if (c[state[k].status] !== undefined) c[state[k].status]++; });
     document.getElementById("counts").innerHTML =
       '<span>忙碌 <b class="c-busy">' + c.busy + '</b></span>' +
       '<span>等你确认 <b class="c-waiting">' + c.waiting + '</b></span>' +
-      '<span>按排班 <b class="c-scheduled">' + c.scheduled + '</b></span>' +
       '<span>待命 <b class="c-standby">' + c.standby + '</b></span>' +
       '<span>暂停 <b class="c-paused">' + c.paused + '</b></span>';
   }
