@@ -45,24 +45,25 @@
   </div>
 </div>
 <script>
-  var DATA_URL = "https://raw.githubusercontent.com/JNing1313/JNing1313.github.io/main/status.json";
+  var DATA_URL = "https://llbtvdqqxdscenripxur.supabase.co/rest/v1/assistant_status?select=slug,status,note,updated_at&slug=eq.zongkong";
+  var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsYnR2ZHFxeGRzY2VucmlweHVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzc5ODksImV4cCI6MjExMzkxMzk4OX0.Rc6UveFkPsnDKYo5FeF6iJtV7OpTMTkL2rNWFVQ1OkM";
   var LABELS = { standby:"待命", busy:"忙碌", waiting:"等你确认", paused:"暂停", scheduled:"按排班" };
   var polls = 0;
   document.getElementById('loadTime').textContent = new Date().toLocaleString('zh-CN');
   function tick(){
     polls++;
     document.getElementById('pollCount').textContent = polls;
-    var url = DATA_URL + "?t=" + Date.now();
-    fetch(url, { cache: "no-store" }).then(function(r){
+    fetch(DATA_URL, { cache: "no-store", headers: { "apikey": ANON_KEY, "Authorization": "Bearer " + ANON_KEY } }).then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
-    }).then(function(d){
-      var z = d.assistants.zongkong;
+    }).then(function(rows){
+      var z = rows[0];
+      if(!z) throw new Error("无数据");
       document.getElementById('statusText').textContent = (LABELS[z.status] || z.status) + "（" + z.status + "）";
       var dot = document.getElementById('dot');
       dot.className = "dot " + z.status;
       document.getElementById('note').textContent = z.note || "—";
-      document.getElementById('updatedAt').textContent = z.updatedAt || "—";
+      document.getElementById('updatedAt').textContent = z.updated_at || "—";
       var rs = document.getElementById('readState');
       rs.textContent = "成功"; rs.className = "ok";
       document.getElementById('lastOk').textContent = new Date().toLocaleTimeString('zh-CN');
