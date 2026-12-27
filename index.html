@@ -249,7 +249,14 @@
   var lastBusyKey = null;
   function layoutSections(){
     var busy = ORDER.filter(function(s){ return state[s] && state[s].status === "busy"; });
-    var key = busy.join(",");
+    var TIER = { waiting:0, paused:1, standby:2 };
+    var rest = ORDER.filter(function(s){ return !(state[s] && state[s].status === "busy"); });
+    rest.sort(function(a, b){
+      var ta = TIER[state[a].status]; if (ta === undefined) ta = 2;
+      var tb = TIER[state[b].status]; if (tb === undefined) tb = 2;
+      return ta - tb;
+    });
+    var key = busy.join(",") + "|" + rest.join(",");
     var first = (lastBusyKey === null);
     if (!first && key === lastBusyKey) return;
     var before = {};
@@ -259,7 +266,7 @@
     });
     var gb = document.getElementById("grid-busy"), gr = document.getElementById("grid-rest");
     var bigChanged = {};
-    ORDER.forEach(function(s){
+    busy.concat(rest).forEach(function(s){
       var el = document.getElementById("card-" + s);
       if (!el) return;
       var isBusy = state[s] && state[s].status === "busy";
