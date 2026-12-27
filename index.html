@@ -4,25 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>助理团队</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   html, body { margin:0; padding:0; }
   body {
     font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
     color:#e9f2ea; min-height:100vh; padding:18px 18px 30px;
-    background:
-      radial-gradient(1200px 600px at 15% -5%, rgba(88,140,100,.35), rgba(0,0,0,0) 60%),
-      radial-gradient(1000px 700px at 90% 10%, rgba(52,96,66,.30), rgba(0,0,0,0) 55%),
-      radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%),
+    background-image:
+      linear-gradient(rgba(10,24,15,.86), rgba(9,22,13,.90)),
+      url("media/bg-texture.jpg"),
       linear-gradient(160deg, #16301f 0%, #102619 55%, #0c1f13 100%);
+    background-size:auto, cover, auto;
+    background-position:0 0, center, 0 0;
+    background-attachment:scroll, fixed, scroll;
+    background-repeat:no-repeat;
     background-color:#0e2416;
   }
   .topbar {
     max-width:1920px; margin:0 auto 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:10px 16px;
   }
-  .topbar h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:.5px; }
-  .counts { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:#c8d6c9; }
+  .topbar h1 { font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:20px; margin:0; font-weight:900; letter-spacing:2px; color:#d8b46a; }
+  .counts { display:flex; gap:8px; flex-wrap:wrap; font-size:13px; color:#c8d6c9; }
+  .counts .chip { cursor:pointer; padding:2px 9px; border-radius:999px; border:1px solid transparent; }
+  .counts .chip:hover { background:rgba(255,255,255,.06); }
+  .counts .chip.active { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.28); }
   .counts b { font-weight:700; }
   .c-busy{color:#57a5f5}.c-waiting{color:#f59d2e}.c-standby{color:#a9bbae}.c-paused{color:#8b948c}
   .refresh {
@@ -40,6 +49,11 @@
     background:rgba(255,255,255,.045); border:1px solid #a9bbae; border-radius:16px;
     box-shadow:0 6px 22px rgba(0,0,0,.28);
   }
+  @keyframes flashRing {
+    0%,100% { box-shadow:0 6px 22px rgba(0,0,0,.28), 0 0 0 0 rgba(0,0,0,0); }
+    50% { box-shadow:0 6px 22px rgba(0,0,0,.28), 0 0 0 4px var(--flash,#a9bbae); }
+  }
+  .card.flash { animation:flashRing 1.4s ease-in-out 2; }
   .left { width:128px; flex:none; text-align:center; }
   .avatar {
     width:128px; height:128px; border-radius:50%; overflow:hidden; position:relative;
@@ -52,17 +66,23 @@
   .avatar video.on { opacity:1; }
   .avatar.paused video.on { filter:grayscale(.7) brightness(.82); }
   .avatar .sprite { display:none; }
-  .name { margin-top:10px; font-size:16px; font-weight:700; }
+  .name { margin-top:10px; font-size:16px; font-weight:700; font-family:"Noto Serif SC","Songti SC","SimSun",serif; letter-spacing:1px; }
   .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; padding:2px 12px; border-radius:999px; }
-  .tag { display:inline-block; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); padding:1px 9px; border-radius:999px; margin:0 5px 5px 0; font-size:12.5px; line-height:1.7; }
-  .right { flex:1; min-width:0; font-size:13.5px; line-height:1.55; }
+  .tag { display:inline-block; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); padding:0 8px; border-radius:999px; margin:0 5px 5px 0; font-size:12px; line-height:1.7; letter-spacing:.3px; }
+  .skill-toggle { cursor:pointer; color:#c8d6c9; }
+  .skill-toggle:hover { color:#eef5ee; }
+  .skill-toggle .arrow { display:inline-block; transition:transform .2s; }
+  .skill-toggle.open .arrow { transform:rotate(90deg); }
+  .skill-tags { display:none; margin-top:6px; }
+  .skill-tags.open { display:block; }
+  .right { flex:1; min-width:0; font-size:13.5px; line-height:1.55; color:#d3dfd4; }
   .row { margin-bottom:9px; }
   .row:last-child { margin-bottom:0; }
-  .k { color:#9db4a1; font-size:12px; letter-spacing:.5px; display:block; margin-bottom:1px; }
+  .k { color:#8fa892; font-size:11.5px; letter-spacing:1px; display:block; margin-bottom:1px; }
   .v { color:#eef5ee; white-space:pre-wrap; word-break:break-word; }
   .err { max-width:1920px; margin:0 auto 12px; color:#ff9c9c; font-size:13px; display:none; }
   @media (max-width:767px) {
-    body { padding:10px 8px 20px; background:linear-gradient(160deg,#16301f,#0c1f13); }
+    body { padding:10px 8px 20px; background-image:linear-gradient(rgba(10,24,15,.88), rgba(9,22,13,.92)), url("media/bg-texture.jpg"), linear-gradient(160deg,#16301f,#0c1f13); background-size:auto, cover, auto; background-attachment:scroll; }
     .grid { grid-template-columns:1fr 1fr; gap:8px; }
     .card { flex-direction:column; gap:8px; padding:10px; align-items:center; text-align:left; }
     .left { width:76px; }
@@ -109,9 +129,11 @@
   function clipUrl(slug, clip){ return "media/" + slug + "-" + clip + ".mp4"; }
   function spriteUrl(slug, clip){ return "media/" + slug + "-" + clip + "-sprite.jpg"; }
 
-  function skillTags(s){
+  function skillBlock(s){
     if (!s || s === "—") return "—";
-    return s.split("、").map(function(x){ return '<span class="tag">' + x + '</span>'; }).join("");
+    var parts = s.split("、");
+    var tags = parts.map(function(x){ return '<span class="tag">' + x + '</span>'; }).join("");
+    return '<span class="skill-toggle">' + parts.length + ' 个技能 <span class="arrow">›</span></span><span class="skill-tags">' + tags + '</span>';
   }
 
   function buildCard(r){
@@ -131,7 +153,7 @@
       '<div class="status" id="st-' + r.slug + '"></div></div>' +
       '<div class="right">' +
       '<div class="row"><span class="k">职责</span><span class="v">' + (r.role || "—") + '</span></div>' +
-      '<div class="row"><span class="k">Skill（技能）</span><span class="v">' + skillTags(r.skills) + '</span></div>' +
+      '<div class="row"><span class="k">Skill（技能）</span><span class="v">' + skillBlock(r.skills) + '</span></div>' +
       '<div class="row"><span class="k">定时任务</span><span class="v">' + (r.schedule_text || "—") + '</span></div>' +
       '</div>';
     return card;
@@ -150,18 +172,39 @@
     var st = document.getElementById("st-" + r.slug);
     if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#a9bbae"; st.style.background = (COLOR[r.status] || "#a9bbae") + "2b"; }
     var card = document.getElementById("card-" + r.slug);
-    if (card){ card.style.borderColor = COLOR[r.status] || "#a9bbae"; }
+    if (card){
+      card.style.borderColor = COLOR[r.status] || "#a9bbae";
+      if (prev && prev.status !== r.status){
+        card.style.setProperty("--flash", COLOR[r.status] || "#a9bbae");
+        card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+        setTimeout(function(){ card.classList.remove("flash"); }, 3000);
+      }
+    }
     state[r.slug] = { status:r.status, updated_at:r.updated_at };
+  }
+
+  var filterStatus = null;
+  function applyFilter(){
+    ORDER.forEach(function(slug){
+      var card = document.getElementById("card-" + slug);
+      if (!card) return;
+      var st = state[slug];
+      card.style.display = (!filterStatus || (st && st.status === filterStatus)) ? "" : "none";
+    });
+    document.querySelectorAll(".counts .chip").forEach(function(ch){
+      ch.classList.toggle("active", ch.dataset.filter === filterStatus);
+    });
   }
 
   function renderCounts(){
     var c = { busy:0, waiting:0, standby:0, paused:0 };
     Object.keys(state).forEach(function(k){ if (c[state[k].status] !== undefined) c[state[k].status]++; });
     document.getElementById("counts").innerHTML =
-      '<span>忙碌 <b class="c-busy">' + c.busy + '</b></span>' +
-      '<span>等你确认 <b class="c-waiting">' + c.waiting + '</b></span>' +
-      '<span>待命 <b class="c-standby">' + c.standby + '</b></span>' +
-      '<span>暂停 <b class="c-paused">' + c.paused + '</b></span>';
+      '<span class="chip" data-filter="busy">忙碌 <b class="c-busy">' + c.busy + '</b></span>' +
+      '<span class="chip" data-filter="waiting">等你确认 <b class="c-waiting">' + c.waiting + '</b></span>' +
+      '<span class="chip" data-filter="standby">待命 <b class="c-standby">' + c.standby + '</b></span>' +
+      '<span class="chip" data-filter="paused">暂停 <b class="c-paused">' + c.paused + '</b></span>';
+    applyFilter();
   }
 
   function tick(){
@@ -187,6 +230,19 @@
   }
 
   document.getElementById("refreshBtn").addEventListener("click", tick);
+  document.getElementById("counts").addEventListener("click", function(e){
+    var chip = e.target.closest(".chip");
+    if (!chip) return;
+    filterStatus = (filterStatus === chip.dataset.filter) ? null : chip.dataset.filter;
+    applyFilter();
+  });
+  document.getElementById("grid").addEventListener("click", function(e){
+    var t = e.target.closest(".skill-toggle");
+    if (!t) return;
+    t.classList.toggle("open");
+    var tags = t.parentElement.querySelector(".skill-tags");
+    if (tags) tags.classList.toggle("open");
+  });
   tick();
   setInterval(function(){ if(!document.hidden) tick(); }, 2000);
 </script>
