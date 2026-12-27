@@ -203,7 +203,12 @@
     var clip = CLIP[r.status] || "idle";
     var av = document.getElementById("av-" + r.slug);
     if (av){
-      av.querySelectorAll("video").forEach(function(v){ v.classList.toggle("on", v.dataset.clip === clip); });
+      av.querySelectorAll("video").forEach(function(v){
+        var on = v.dataset.clip === clip;
+        v.classList.toggle("on", on);
+        if (on) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+        else { v.pause(); }
+      });
       av.querySelectorAll(".sprite img").forEach(function(im){ im.classList.toggle("on", im.dataset.clip === clip); });
       av.classList.toggle("paused", r.status === "paused");
     }
