@@ -150,7 +150,6 @@
       <div class="grid" id="grid-busy"></div>
     </div>
     <div class="section" id="sec-rest">
-      <div class="sec-title">其他 · <span id="restCount">0</span></div>
       <div class="grid" id="grid-rest"></div>
     </div>
   </div>
@@ -272,7 +271,6 @@
     gb.classList.toggle("bigmode", busy.length >= 1 && busy.length <= 3);
     document.getElementById("sec-busy").style.display = busy.length ? "" : "none";
     document.getElementById("busyCount").textContent = busy.length;
-    document.getElementById("restCount").textContent = ORDER.length - busy.length;
     lastBusyKey = key;
     if (first) return;
     ORDER.forEach(function(s){
