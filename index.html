@@ -53,7 +53,8 @@
   .avatar.paused video.on { filter:grayscale(.7) brightness(.82); }
   .avatar .sprite { display:none; }
   .name { margin-top:10px; font-size:16px; font-weight:700; }
-  .status { margin-top:3px; font-size:13px; font-weight:600; }
+  .status { display:inline-block; margin-top:5px; font-size:13px; font-weight:600; padding:2px 12px; border-radius:999px; }
+  .tag { display:inline-block; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); padding:1px 9px; border-radius:999px; margin:0 5px 5px 0; font-size:12.5px; line-height:1.7; }
   .right { flex:1; min-width:0; font-size:13.5px; line-height:1.55; }
   .row { margin-bottom:9px; }
   .row:last-child { margin-bottom:0; }
@@ -108,6 +109,11 @@
   function clipUrl(slug, clip){ return "media/" + slug + "-" + clip + ".mp4"; }
   function spriteUrl(slug, clip){ return "media/" + slug + "-" + clip + "-sprite.jpg"; }
 
+  function skillTags(s){
+    if (!s || s === "—") return "—";
+    return s.split("、").map(function(x){ return '<span class="tag">' + x + '</span>'; }).join("");
+  }
+
   function buildCard(r){
     var card = document.createElement("div");
     card.className = "card"; card.id = "card-" + r.slug;
@@ -125,7 +131,7 @@
       '<div class="status" id="st-' + r.slug + '"></div></div>' +
       '<div class="right">' +
       '<div class="row"><span class="k">职责</span><span class="v">' + (r.role || "—") + '</span></div>' +
-      '<div class="row"><span class="k">Skill（技能）</span><span class="v">' + (r.skills || "—") + '</span></div>' +
+      '<div class="row"><span class="k">Skill（技能）</span><span class="v">' + skillTags(r.skills) + '</span></div>' +
       '<div class="row"><span class="k">定时任务</span><span class="v">' + (r.schedule_text || "—") + '</span></div>' +
       '</div>';
     return card;
@@ -142,7 +148,7 @@
       av.classList.toggle("paused", r.status === "paused");
     }
     var st = document.getElementById("st-" + r.slug);
-    if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#a9bbae"; }
+    if (st){ st.textContent = LABEL[r.status] || r.status; st.style.color = COLOR[r.status] || "#a9bbae"; st.style.background = (COLOR[r.status] || "#a9bbae") + "2b"; }
     var card = document.getElementById("card-" + r.slug);
     if (card){ card.style.borderColor = COLOR[r.status] || "#a9bbae"; }
     state[r.slug] = { status:r.status, updated_at:r.updated_at };
