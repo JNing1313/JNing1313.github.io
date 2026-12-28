@@ -78,6 +78,10 @@
   .skill-toggle.open .arrow { transform:rotate(90deg); }
   .skill-tags { display:none; margin-top:6px; }
   .skill-tags.open { display:block; }
+  .general { max-width:1920px; margin:14px auto 0; border:1px solid rgba(255,255,255,.14); border-radius:14px; background:rgba(255,255,255,.03); padding:12px 14px; }
+  .general .g-head { display:flex; align-items:center; font-size:14px; color:#f2f0e9; }
+  .general .g-count { color:#c4cfc2; font-size:13px; margin-left:6px; }
+  .general .g-head .arrow { margin-left:auto; }
   .right { flex:1; min-width:0; font-size:13.5px; line-height:1.55; color:#c4cfc2; transition:font-size .5s cubic-bezier(.22,.9,.26,1); }
   .row { margin-bottom:9px; }
   .row:last-child { margin-bottom:0; }
@@ -136,6 +140,10 @@
     </div>
     <div class="section" id="sec-rest">
       <div class="grid" id="grid-rest"></div>
+    </div>
+    <div class="general" id="generalBar">
+      <span class="skill-toggle g-head">通用技能<span class="g-count">（4）</span><span class="arrow">›</span></span>
+      <div class="skill-tags" id="generalTags"><span class="tag">word_wen_dang（Word 文档）</span><span class="tag">pdf_chu_li（PDF 处理）</span><span class="tag">dian_zi_biao_ge（电子表格）</span><span class="tag">yan_shi_wen_gao（演示文稿）</span></div>
     </div>
   </div>
 
@@ -287,6 +295,7 @@
         ORDER.forEach(function(slug){ if (bySlug[slug]) grid.appendChild(buildCard(bySlug[slug])); });
         var total = 0;
         ORDER.forEach(function(slug){ var r = bySlug[slug]; if (r && r.skills) total += r.skills.split("、").filter(function(x){ return x.trim(); }).length; });
+        total += document.querySelectorAll("#generalTags .tag").length;
         document.getElementById("skillTotal").innerHTML = "技能 <b>" + total + "</b>";
         built = true;
       }
