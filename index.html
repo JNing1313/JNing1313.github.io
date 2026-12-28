@@ -92,13 +92,13 @@
   .sec-title { font-size:13px; letter-spacing:2px; color:#7e8f80; margin-bottom:10px; }
   .sec-title .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
   .busy-title { color:#6e9bd8; }
-  #sec-busy { border:1px solid rgba(110,155,216,.38); border-radius:18px; padding:14px; overflow:hidden; animation:breatheGlow 4s ease-in-out infinite; }
+  #sec-busy { border:1px solid rgba(110,155,216,.55); border-radius:18px; padding:14px; overflow:hidden; animation:breatheGlow 4s ease-in-out infinite; }
   #sec-busy:before { content:""; position:absolute; inset:0; background:rgba(110,155,216,.18); opacity:.6; animation:breathe 4s ease-in-out infinite; pointer-events:none; }
   @keyframes breathe { 0%,100% { opacity:.50; } 50% { opacity:1; } }
-  @keyframes breatheGlow { 0%,100% { box-shadow:0 0 10px rgba(110,155,216,.15); } 50% { box-shadow:0 0 30px rgba(110,155,216,.40); } }
-  #grid-busy .card { border-color:rgba(110,155,216,.45); }
+  @keyframes breatheGlow { 0%,100% { box-shadow:0 0 16px rgba(110,155,216,.28); } 50% { box-shadow:0 0 42px rgba(110,155,216,.55); } }
+  #grid-busy .card { border-color:rgba(110,155,216,.25); }
   #grid-busy .card:not(.flash) { animation:breatheCard 4s ease-in-out infinite; }
-  @keyframes breatheCard { 0%,100% { box-shadow:0 6px 22px rgba(0,0,0,.28), 0 0 6px rgba(110,155,216,.18); } 50% { box-shadow:0 6px 22px rgba(0,0,0,.28), 0 0 18px rgba(110,155,216,.48); } }
+  @keyframes breatheCard { 0%,100% { box-shadow:0 6px 22px rgba(0,0,0,.28), 0 0 4px rgba(110,155,216,.10); } 50% { box-shadow:0 6px 22px rgba(0,0,0,.28), 0 0 10px rgba(110,155,216,.28); } }
   #sec-busy .grid, #sec-busy .sec-title { position:relative; z-index:1; }
   #grid-busy.bigmode { max-width:1180px; grid-template-columns:repeat(auto-fit,minmax(430px,1fr)); }
   .card.big .left { width:160px; }
