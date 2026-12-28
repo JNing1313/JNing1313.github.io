@@ -39,12 +39,6 @@
   .clock { margin-left:auto; font-size:13px; color:#7e8f80; font-variant-numeric:tabular-nums; letter-spacing:.5px; white-space:nowrap; }
   .skilltotal { font-size:13px; color:#c4cfc2; white-space:nowrap; }
   .skilltotal b { font-weight:700; }
-  .refresh {
-    width:68px; flex:none; text-align:center;
-    background:rgba(255,255,255,.06); color:#f2f0e9; border:1px solid rgba(255,255,255,.14);
-    border-radius:9px; padding:6px 0; font-size:13px; cursor:pointer;
-  }
-  .refresh:active { background:rgba(255,255,255,.16); }
   .grid {
     max-width:1920px; margin:0 auto;
     display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px;
@@ -133,7 +127,6 @@
     <div class="counts" id="counts"></div>
     <span class="skilltotal" id="skillTotal"></span>
     <span class="clock" id="clock"></span>
-    <button class="refresh" id="refreshBtn">刷新</button>
   </div>
   <div class="err" id="err"></div>
   <div id="sections">
@@ -308,7 +301,6 @@
     });
   }
 
-  document.getElementById("refreshBtn").addEventListener("click", tick);
   function clockTick(){
     try {
       document.getElementById("clock").textContent = "北京时间 " + new Date().toLocaleTimeString("zh-CN", { timeZone:"Asia/Shanghai", hour12:false });
