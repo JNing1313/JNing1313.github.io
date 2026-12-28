@@ -37,6 +37,8 @@
   .counts .chip .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:1px; }
   .counts .chip.active { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
   .clock { margin-left:auto; font-size:13px; color:#7e8f80; font-variant-numeric:tabular-nums; letter-spacing:.5px; white-space:nowrap; }
+  .skilltotal { font-size:13px; color:#c4cfc2; white-space:nowrap; }
+  .skilltotal b { font-weight:700; }
   .refresh {
     width:68px; flex:none; text-align:center;
     background:rgba(255,255,255,.06); color:#f2f0e9; border:1px solid rgba(255,255,255,.14);
@@ -121,6 +123,7 @@
     .topbar { padding:8px 10px; gap:8px; }
     .topbar h1 { font-size:16px; }
     .counts { font-size:11.5px; gap:8px; }
+    .skilltotal { font-size:11.5px; }
   }
 </style>
 </head>
@@ -128,6 +131,7 @@
   <div class="topbar">
     <h1>助理团队</h1>
     <div class="counts" id="counts"></div>
+    <span class="skilltotal" id="skillTotal"></span>
     <span class="clock" id="clock"></span>
     <button class="refresh" id="refreshBtn">刷新</button>
   </div>
@@ -288,6 +292,9 @@
       var grid = document.getElementById("grid-rest");
       if (!built){
         ORDER.forEach(function(slug){ if (bySlug[slug]) grid.appendChild(buildCard(bySlug[slug])); });
+        var total = 0;
+        ORDER.forEach(function(slug){ var r = bySlug[slug]; if (r && r.skills) total += r.skills.split("、").filter(function(x){ return x.trim(); }).length; });
+        document.getElementById("skillTotal").innerHTML = "技能 <b>" + total + "</b>";
         built = true;
       }
       ORDER.forEach(function(slug){ if (bySlug[slug]) applyStatus(bySlug[slug]); });
